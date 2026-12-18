@@ -1,0 +1,56 @@
+{
+    "name": "thomasdiluccio/langfuse-bridge",
+    "description": "Shared Langfuse conventions for Thomas's Laravel apps: trace naming, privacy defaults and model prices.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.3",
+        "illuminate/console": "^12.0|^13.0",
+        "illuminate/http": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0",
+        "virgildotcodes/langfuse-laravel": "^0.6"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.6|^11.0",
+        "pestphp/pest": "^4.0|^5.0",
+        "laravel/pint": "^1.27"
+    },
+    "repositories": [
+        {
+            "name": "langfuse-laravel",
+            "type": "vcs",
+            "url": "https://github.com/virgildotcodes/langfuse-laravel"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "ThomasDiLuccio\\LangfuseBridge\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "ThomasDiLuccio\\LangfuseBridge\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "ThomasDiLuccio\\LangfuseBridge\\LangfuseBridgeServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "lint": "pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true,
+            "tbachert/spi": false
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
