@@ -96,6 +96,18 @@ it('ignores Langfuse-managed definitions', function () {
         ->assertSuccessful();
 });
 
+it('stops and says which permission is missing when Langfuse refuses the write', function () {
+    Http::fake([
+        'cloud.langfuse.test/api/public/models?*' => Http::response(langfuseModels([])),
+        'cloud.langfuse.test/api/public/models' => Http::response(['message' => 'Access denied.'], 403),
+    ]);
+
+    $this->artisan('langfuse:sync-model-prices')
+        ->expectsOutputToContain('mistral-medium-latest: refused by Langfuse (HTTP 403)')
+        ->expectsOutputToContain('models:CUD')
+        ->assertFailed();
+});
+
 it('writes nothing on a dry run', function () {
     Http::fake([
         'cloud.langfuse.test/api/public/models?*' => Http::response(langfuseModels([])),

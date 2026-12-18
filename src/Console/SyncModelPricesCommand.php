@@ -6,6 +6,7 @@ namespace ThomasDiLuccio\LangfuseBridge\Console;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\RequestException;
 use ThomasDiLuccio\LangfuseBridge\Pricing\LangfuseModels;
 use ThomasDiLuccio\LangfuseBridge\Pricing\ModelPrice;
 
@@ -44,7 +45,17 @@ class SyncModelPricesCommand extends Command
             $action = $existing === null ? 'created' : 'new price from now on';
 
             if (! $this->option('dry-run')) {
-                $models->create($price, $existing === null ? null : $now);
+                try {
+                    $models->create($price, $existing === null ? null : $now);
+                } catch (RequestException $e) {
+                    $this->error("{$price->modelName}: refused by Langfuse (HTTP {$e->response->status()})");
+
+                    if ($e->response->status() === 403) {
+                        $this->line('  The API key needs the models:CUD permission: use a key whose role may manage models, or set the price in Langfuse under Settings > Models.');
+                    }
+
+                    return self::FAILURE;
+                }
             }
 
             $this->info("{$price->modelName}: {$action}".($this->option('dry-run') ? ' (dry run)' : ''));
