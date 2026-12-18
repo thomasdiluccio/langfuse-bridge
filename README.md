@@ -18,6 +18,11 @@ which does the OpenTelemetry export.
   limited to the provider's host. Each call is a generation with model,
   parameters, usage and a prompt version read off the system prompt and
   response schema.
+- **Calls it cannot see** (an SDK with its own HTTP client, a stream read
+  chunk by chunk): `$generation = app(Generations::class)->start('plan',
+  model: ..., input: ..., version: ...)`, then `$generation->end(output:
+  $text, usage: ['input' => ..., 'output' => ...])` or `->fail($message)`. A
+  stream dropped before the end is recorded as a warning.
 - **Tasks**: `AiTasks::run('ingest_source', fn () => ..., user: $id)` opens a
   trace for a unit of work. Model calls made inside it, and nested
   `AiTasks::run` steps, land in that trace.
