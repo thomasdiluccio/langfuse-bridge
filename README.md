@@ -26,6 +26,12 @@ which does the OpenTelemetry export.
 - **Tasks**: `AiTasks::run('ingest_source', fn () => ..., user: $id)` opens a
   trace for a unit of work. Model calls made inside it, and nested
   `AiTasks::run` steps, land in that trace.
+- **Datasets and experiments**: `app(Experiments::class)->dataset('recipes')` and
+  `->item('recipes', $key, input: ..., expectedOutput: ...)` upsert a Langfuse
+  dataset with stable item ids. `->run('extract · flash-low', $datasetId)`
+  opens an experiment run; `$run->item(...)` runs one item as a traced task,
+  catches its failure and times it, and `$run->score($item, 'recall', 0.9)`
+  grades it. Langfuse lists the run under the dataset to compare with others.
 - **Privacy by default**: user ids are sent as a keyed hash, inline files and
   base64 payloads are replaced by a description, and the OpenTelemetry host,
   process and OS detectors are off.

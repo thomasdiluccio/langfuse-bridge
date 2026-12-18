@@ -100,7 +100,7 @@ class Tasks
         }
 
         $this->close($trace);
-        $trace->end(output: $this->printable($result));
+        $trace->end(output: self::printable($result));
 
         return $result;
     }
@@ -182,7 +182,7 @@ class Tasks
      * JsonSerializable results, with binary and inline files described rather
      * than sent. Other objects are left out.
      */
-    private function printable(mixed $result): mixed
+    public static function printable(mixed $result): mixed
     {
         $value = match (true) {
             is_scalar($result), is_array($result) => $result,
@@ -190,13 +190,13 @@ class Tasks
             default => null,
         };
 
-        return $this->withoutFiles($value);
+        return self::withoutFiles($value);
     }
 
-    private function withoutFiles(mixed $value): mixed
+    private static function withoutFiles(mixed $value): mixed
     {
         if (is_array($value)) {
-            return array_map($this->withoutFiles(...), $value);
+            return array_map(self::withoutFiles(...), $value);
         }
 
         if (is_string($value) && ! mb_check_encoding($value, 'UTF-8')) {
