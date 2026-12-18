@@ -1,8 +1,8 @@
 {
     "name": "thomasdiluccio/langfuse-bridge",
-    "description": "Shared Langfuse conventions for Thomas's Laravel apps: trace naming, privacy defaults and model prices.",
+    "description": "Shared Langfuse conventions for Laravel apps that call LLMs: trace naming, privacy defaults and model prices.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "require": {
         "php": "^8.3",
         "illuminate/console": "^12.0|^13.0",
