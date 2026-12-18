@@ -19,8 +19,9 @@ final readonly class ModelPrice
     ) {}
 
     /**
-     * From a config entry in USD per million tokens. Null when a price is
-     * missing, so an entry nobody has filled in yet is never pushed.
+     * From a config entry in USD per million units (tokens, or pages for OCR).
+     * Null when no price is set, so an entry nobody has filled in yet is
+     * never pushed.
      *
      * @param  array<string, mixed>  $perMillion
      */
@@ -40,7 +41,7 @@ final readonly class ModelPrice
             $prices[$usageType] = $price / 1_000_000;
         }
 
-        if (! isset($prices['input'], $prices['output'])) {
+        if ($prices === []) {
             return null;
         }
 

@@ -36,17 +36,32 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | User ids
+    |--------------------------------------------------------------------------
+    |
+    | Traces can be grouped by user. By default Langfuse gets a keyed hash of
+    | the user's id (HMAC with APP_KEY), stable per app, so it can count and
+    | group users without being able to tell who they are.
+    |
+    */
+
+    'hash_user_ids' => env('LANGFUSE_BRIDGE_HASH_USER_IDS', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Model prices
     |--------------------------------------------------------------------------
     |
-    | Prices Langfuse does not know, in USD per million tokens, pushed with
+    | Prices Langfuse does not know, pushed with
     | `php artisan langfuse:sync-model-prices`. Langfuse already prices the
     | Claude and OpenAI models. Each entry matches the model name exactly; a
     | price left null is skipped, so fill in the current figures from the
     | provider's pricing page. Changing a price adds a new definition that
     | applies from now on, so past costs keep the price they were made at.
     |
-    | Keys of `prices`: input, output, and optionally input_cached_tokens.
+    | Keys: input, output and input_cached_tokens for tokens, or pages for
+    | OCR, in USD per million units (a page price of $1 per 1000 pages is
+    | 1000 per million).
     |
     */
 

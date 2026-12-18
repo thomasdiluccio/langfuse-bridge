@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ThomasDiLuccio\LangfuseBridge\LaravelAi;
+namespace ThomasDiLuccio\LangfuseBridge;
 
 use Illuminate\Support\Facades\File;
 use Laravel\Ai\Contracts\Agent;
 use Symfony\Component\Finder\SplFileInfo;
+use ThomasDiLuccio\LangfuseBridge\LaravelAi\TracedAs;
 
 /**
  * A short hash identifying the prompt an agent ran with, so traces can be
@@ -20,10 +21,26 @@ final class PromptVersion
     public function of(Agent $agent, ?TracedAs $tracedAs): string
     {
         if ($tracedAs !== null && $tracedAs->prompts !== []) {
-            return $this->fileHashes[implode("\n", $tracedAs->prompts)] ??= $this->hashFiles($tracedAs->prompts);
+            return $this->ofFiles($tracedAs->prompts);
         }
 
-        return $this->short((string) $agent->instructions());
+        return $this->ofText((string) $agent->instructions());
+    }
+
+    /**
+     * Hash of the files a prompt is built from, relative to the app's base
+     * path; a directory counts every file in it.
+     *
+     * @param  list<string>  $paths
+     */
+    public function ofFiles(array $paths): string
+    {
+        return $this->fileHashes[implode("\n", $paths)] ??= $this->hashFiles($paths);
+    }
+
+    public function ofText(string $text): string
+    {
+        return $this->short($text);
     }
 
     /**

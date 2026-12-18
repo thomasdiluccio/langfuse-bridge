@@ -11,6 +11,7 @@ use Laravel\Ai\Events\AgentPrompted;
 use Laravel\Ai\Events\PromptingAgent;
 use ReflectionClass;
 use ThomasDiLuccio\LangfuseBridge\Conventions;
+use ThomasDiLuccio\LangfuseBridge\PromptVersion;
 use VirgilDotCodes\Langfuse\Contracts\LangfuseClientInterface;
 use VirgilDotCodes\Langfuse\Dto\TraceBody;
 use VirgilDotCodes\Langfuse\Enums\ObservationLevel;

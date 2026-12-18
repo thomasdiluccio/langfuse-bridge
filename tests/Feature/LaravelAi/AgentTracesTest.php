@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\File;
 use ThomasDiLuccio\LangfuseBridge\LaravelAi\AgentTraces;
-use ThomasDiLuccio\LangfuseBridge\LaravelAi\PromptVersion;
+use ThomasDiLuccio\LangfuseBridge\PromptVersion;
 use ThomasDiLuccio\LangfuseBridge\Tests\Fixtures\ExtractTagsAgent;
 use ThomasDiLuccio\LangfuseBridge\Tests\Fixtures\WritePostAgent;
 use VirgilDotCodes\Langfuse\Dto\TraceBody;

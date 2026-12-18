@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace ThomasDiLuccio\LangfuseBridge;
 
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Env;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Ai\Events\PromptingAgent;
 use ThomasDiLuccio\LangfuseBridge\Console\SyncModelPricesCommand;
+use ThomasDiLuccio\LangfuseBridge\Http\HttpGenerations;
 use ThomasDiLuccio\LangfuseBridge\LaravelAi\AgentTraces;
 use ThomasDiLuccio\LangfuseBridge\LaravelAi\NamingSubscriber;
-use ThomasDiLuccio\LangfuseBridge\LaravelAi\PromptVersion;
 
 class LangfuseBridgeServiceProvider extends ServiceProvider
 {
@@ -19,6 +20,9 @@ class LangfuseBridgeServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/langfuse-bridge.php', 'langfuse-bridge');
 
         $this->app->singleton(Conventions::class);
+        $this->app->singleton(PromptVersion::class);
+        $this->app->singleton(Tasks::class);
+        $this->app->singleton(HttpGenerations::class);
 
         $this->hideMachineDetails();
         $this->nameLaravelAiTraces();
@@ -30,6 +34,11 @@ class LangfuseBridgeServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        PendingRequest::macro('traced', function (?string $task = null): PendingRequest {
+            /** @var PendingRequest $this */
+            return $this->withMiddleware(app(HttpGenerations::class)->middleware($task));
+        });
+
         $this->publishes([
             __DIR__.'/../config/langfuse-bridge.php' => config_path('langfuse-bridge.php'),
         ], 'langfuse-bridge-config');
@@ -52,7 +61,6 @@ class LangfuseBridgeServiceProvider extends ServiceProvider
         }
 
         $this->app->singleton(AgentTraces::class);
-        $this->app->singleton(PromptVersion::class);
 
         $this->app->booted(fn () => NamingSubscriber::bind($this->app));
     }

@@ -24,7 +24,7 @@ class SyncModelPricesCommand extends Command
         $configured = $this->config();
 
         if ($configured === []) {
-            $this->warn('No model has both an input and an output price in config/langfuse-bridge.php.');
+            $this->warn('No model has a price in config/langfuse-bridge.php.');
 
             return self::SUCCESS;
         }
@@ -67,7 +67,7 @@ class SyncModelPricesCommand extends Command
             $price = ModelPrice::fromConfig($modelName, $perMillion);
 
             if ($price === null) {
-                $this->warn("{$modelName}: skipped, set its input and output prices first");
+                $this->warn("{$modelName}: skipped, set its prices first");
 
                 continue;
             }
