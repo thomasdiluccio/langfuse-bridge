@@ -6,7 +6,11 @@ namespace ThomasDiLuccio\LangfuseBridge;
 
 use Illuminate\Support\Env;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Ai\Events\PromptingAgent;
 use ThomasDiLuccio\LangfuseBridge\Console\SyncModelPricesCommand;
+use ThomasDiLuccio\LangfuseBridge\LaravelAi\AgentTraces;
+use ThomasDiLuccio\LangfuseBridge\LaravelAi\NamingSubscriber;
+use ThomasDiLuccio\LangfuseBridge\LaravelAi\PromptVersion;
 
 class LangfuseBridgeServiceProvider extends ServiceProvider
 {
@@ -17,6 +21,7 @@ class LangfuseBridgeServiceProvider extends ServiceProvider
         $this->app->singleton(Conventions::class);
 
         $this->hideMachineDetails();
+        $this->nameLaravelAiTraces();
 
         // Before any provider boots, so the Langfuse package reads the name
         // when it builds its config, and after every config value is set.
@@ -32,6 +37,24 @@ class LangfuseBridgeServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([SyncModelPricesCommand::class]);
         }
+    }
+
+    /**
+     * Gives laravel/ai runs the app's trace names, by swapping the Langfuse
+     * package's subscriber for NamingSubscriber. The package binds its own
+     * class when it boots, so the swap waits until every provider has booted;
+     * events resolve the subscriber when they fire, which is later still.
+     */
+    private function nameLaravelAiTraces(): void
+    {
+        if (! class_exists(PromptingAgent::class)) {
+            return;
+        }
+
+        $this->app->singleton(AgentTraces::class);
+        $this->app->singleton(PromptVersion::class);
+
+        $this->app->booted(fn () => NamingSubscriber::bind($this->app));
     }
 
     /**

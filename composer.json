@@ -11,9 +11,10 @@
         "virgildotcodes/langfuse-laravel": "^0.6"
     },
     "require-dev": {
+        "laravel/ai": "^1.4",
+        "laravel/pint": "^1.27",
         "orchestra/testbench": "^10.6|^11.0",
-        "pestphp/pest": "^4.0|^5.0",
-        "laravel/pint": "^1.27"
+        "pestphp/pest": "^4.0|^5.0"
     },
     "repositories": [
         {
@@ -52,5 +53,8 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "suggest": {
+        "laravel/ai": "Names laravel/ai agent traces after the app and its tasks (^1.4)"
+    }
 }
